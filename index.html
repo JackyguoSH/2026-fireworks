@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>郭同学的祝福</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at center, #5e1111 0%, #0f0202 100%);
+            --text-primary: #fcead6; 
+            --text-gold: #d4af37;    
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-image: var(--bg-gradient);
+            font-family: 'Noto Serif SC', serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0; 
+            pointer-events: none;
+        }
+
+        #stage {
+            position: relative;
+            z-index: 100;
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        #input-view {
+            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .hero-title {
+            font-size: 60px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(to bottom, #fcead6, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            line-height: 1.3;
+            letter-spacing: 2px;
+        }
+        
+        .hero-subtitle {
+            font-size: 20px;
+            color: rgba(252, 234, 214, 0.5);
+            margin-bottom: 50px;
+            letter-spacing: 4px;
+            font-weight: 500;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .input-group {
+            position: relative;
+            display: inline-block;
+            width: 280px;
+        }
+
+        input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.4);
+            color: var(--text-primary);
+            font-size: 32px;
+            font-weight: 500;
+            text-align: center;
+            padding: 12px 0;
+            outline: none;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-family: inherit;
+            letter-spacing: 2px;
+        }
+
+        input::placeholder {
+            color: rgba(252, 234, 214, 0.3);
+            font-size: 20px;
+        }
+
+        input:focus {
+            border-bottom-color: #d4af37;
+        }
+
+        .enter-hint {
+            margin-top: 30px;
+            font-size: 15px;
+            color: rgba(252, 234, 214, 0.6);
+            letter-spacing: 1px;
+        }
+
+        #result-view {
+            display: none;
+            opacity: 0;
+            transform: translateY(30px);
+            display: flex;
+            justify-content: center;
+        }
+
+        #result-container {
+            background: rgba(60, 10, 10, 0.65); 
+            backdrop-filter: blur(20px) saturate(120%);
+            -webkit-backdrop-filter: blur(20px) saturate(120%);
+            padding: 50px 30px;
+            border-radius: 24px;
+            border: 1px solid rgba(212, 175, 55, 0.2); 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+            max-width: 90%;
+            min-width: 320px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 300px;
+        }
+
+        .initials-display {
+            font-size: 68px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #fff 10%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+        }
+
+        .sub-headline {
+            font-size: 20px;
+            color: rgba(252, 234, 214, 0.9);
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            font-weight: 400;
+        }
+
+        .big-number {
+            font-size: 60px;
+            font-weight: 700;
+            line-height: 1.1;
+            margin: 20px 0;
+            color: #fcead6;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+        
+        .unit {
+            font-size: 0.5em;
+            color: rgba(252, 234, 214, 0.8);
+            margin: 0 6px;
+            font-weight: 400;
+        }
+
+        .footer-text {
+            font-size: 24px;
+            color: var(--text-primary);
+            margin-top: 35px;
+            line-height: 1.6;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .quote-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 28px;
+            color: #fcead6;
+            line-height: 1.6;
+            margin-top: 20px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            font-weight: 500;
+            padding: 0 10px;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+
+        .fade-in-up { animation: fadeInUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div id="stage">
+        <div id="input-view">
+            <h1 class="hero-title">丙午<br>新年快乐</h1>
+            <div class="hero-subtitle">2026</div>
+            
+            <div class="input-group">
+                <input type="text" id="nameInput" placeholder="输入名字缩写" autocomplete="off" onkeydown="if(event.keyCode==13) checkName()">
+            </div>
+            <div class="enter-hint">按回车键开启</div>
+        </div>
+
+        <div id="result-view">
+        </div>
+    </div>
+
+    <script>
+        const friendsData = {
+            'lxy': '2022-11-02', 'czh': '2018-09-01', 'jyw': '2024-10-01',
+            'hxt': '2018-09-01', 'yyf': '2018-09-01', 'xaq': '2018-09-01',
+            'wzy': '2018-09-01', 'dyt': '2024-01-01', 'xmj': '2018-09-01',
+            'hph': '2018-09-01', 'jmz': '2025-08-26', 'syq': '2022-09-03',
+            'yzt': '2025-09-06', 'lyc': '2018-09-01', 'xjh': '2024-02-23',
+            'lxz': '2018-09-01', 'syl': '2018-09-01', 'hzx': '2018-09-01',
+            'xhl': '2018-09-01', 'lzt': '2025-07-22', 'wzk': '2023-09-22',
+            'lzy': '2018-09-01', 'lmx': '2025-09-03', 'xjb': '2018-09-01',
+            'wzx': '2023-04-05', 'zcn': '2025-06-12', 'gjy': '2018-09-01'
+        };
+
+        function checkName() {
+            const inputEl = document.getElementById('nameInput');
+            const inputVal = inputEl.value.trim().toLowerCase();
+            const inputView = document.getElementById('input-view');
+            const resultView = document.getElementById('result-view');
+            
+            if (!friendsData[inputVal]) {
+                inputEl.closest('.input-group').classList.add('shake');
+                inputEl.style.borderColor = '#c21f30';
+                setTimeout(() => {
+                    inputEl.closest('.input-group').classList.remove('shake');
+                    inputEl.style.borderColor = 'rgba(212, 175, 55, 0.4)';
+                }, 500);
+                return;
+            }
+
+            const start = new Date(friendsData[inputVal]);
+            const now = new Date();
+            const diff = Math.abs(now - start);
+            const totalDays = Math.ceil(diff / (1000 * 60 * 60 * 24));
+            
+            let years = Math.floor(totalDays / 365);
+            let days = totalDays % 365;
+            
+            let timeHtml = "";
+            if (years > 0) {
+                timeHtml = `第${years}<span class="unit">年</span>${days}<span class="unit">天</span>`;
+            } else {
+                timeHtml = `第${totalDays}<span class="unit">天</span>`;
+            }
+
+            inputView.style.opacity = '0';
+            inputView.style.transform = 'scale(0.9)';
+            
+            setTimeout(() => {
+                inputView.style.display = 'none';
+                resultView.style.display = 'flex'; 
+                resultView.classList.add('fade-in-up');
+                
+                if (inputVal === 'gjy') {
+                    resultView.innerHTML = `
+                        <div id="result-container">
+                            <div class="initials-display">${inputVal}</div>
+                            <div class="quote-text">
+                                “Curiosity is one of the permanent and certain characteristics of a vigorous intellect.”
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultView.innerHTML = `
+                        <div id="result-container">
+                            <div class="initials-display">${inputVal}</div>
+                            <div class="sub-headline">今天是我们认识的</div>
+                            <div class="big-number">${timeHtml}</div>
+                            <div class="footer-text">
+                                郭同学祝你<br>马马马马马年快乐！
+                            </div>
+                        </div>
+                    `;
+                }
+                startShockingFireworks();
+            }, 500);
+        }
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        
+        const colors = [
+            {r: 255, g: 215, b: 0},   
+            {r: 255, g: 50, b: 50},   
+            {r: 255, g: 255, b: 255}, 
+            {r: 255, g: 140, b: 0}    
+        ];
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor(x, y, type) {
+                this.x = x; this.y = y; this.type = type;
+                this.life = 1;
+
+                if (type === 'rocket') {
+                    this.vx = (Math.random() - 0.5) * 2;
+                    this.vy = -(Math.random() * 4 + 14);
+                    this.gravity = 0.2;
+                    this.size = 3;
+                    this.color = 'rgb(255, 200, 100)';
+                } else {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 25; 
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.gravity = 0.15;
+                    this.friction = 0.92; 
+                    this.size = Math.random() * 3 + 1;
+                    const c = colors[Math.floor(Math.random() * colors.length)];
+                    this.color = `rgb(${c.r}, ${c.g}, ${c.b})`;
+                    this.decay = Math.random() * 0.01 + 0.005;
+                }
+            }
+
+            update() {
+                if (this.type === 'rocket') {
+                    this.vy += this.gravity;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    if (this.vy >= -1) {
+                        this.life = 0;
+                        explode(this.x, this.y);
+                    }
+                } else {
+                    this.vx *= this.friction;
+                    this.vy *= this.friction;
+                    this.vy += this.gravity;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.life -= this.decay;
+                }
+            }
+
+            draw() {
+                ctx.globalAlpha = this.life;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function explode(x, y) {
+            const count = 500;
+            document.body.style.filter = 'brightness(1.4)';
+            setTimeout(() => {
+                document.body.style.filter = 'brightness(1)';
+            }, 100);
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, 'spark'));
+            }
+        }
+
+        function loop() {
+            requestAnimationFrame(loop);
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = 'rgba(40, 5, 5, 0.2)'; 
+            ctx.fillRect(0, 0, width, height);
+            ctx.globalCompositeOperation = 'lighter';
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        function startShockingFireworks() {
+            loop();
+            function launch() {
+                const x = Math.random() * width;
+                particles.push(new Particle(x, height, 'rocket'));
+                setTimeout(launch, Math.random() * 2000 + 2000);
+            }
+            launch();
+            setTimeout(launch, 1000);
+        }
+    </script>
+</body>
+</html>
